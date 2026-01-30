@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine?</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #ffafbd, #ffc3a0);
+            --text-pink: #d81b60;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: var(--bg-gradient);
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            max-width: 350px;
+            width: 100%;
+            position: relative;
+            z-index: 10;
+        }
+
+        #couple-img {
+            width: 180px;
+            height: 180px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            transition: transform 0.3s ease;
+        }
+
+        h1 {
+            color: var(--text-pink);
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            height: 60px; /* Fixed height to prevent layout jump */
+            position: relative;
+        }
+
+        button {
+            padding: 12px 28px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+
+        #yesBtn {
+            background-color: #ff4757;
+            color: white;
+            z-index: 2;
+        }
+
+        #noBtn {
+            background-color: #747d8c;
+            color: white;
+            position: relative; /* Starts relative, becomes absolute on move */
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Hearts falling effect */
+        .heart {
+            position: fixed;
+            top: -10px;
+            color: #ff4757;
+            font-size: 24px;
+            user-select: none;
+            pointer-events: none;
+            animation: fall linear forwards;
+            z-index: 1;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        /* Mobile specific adjustments */
+        @media (max-width: 400px) {
+            .container { width: 85%; padding: 20px; }
+            #couple-img { width: 140px; height: 140px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="mainContainer">
+        <img id="couple-img" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDBhdGZxdndjMDFxODh4d3E5dHA0ZDZtNXp2NzkxbjZmcGgwa2tubSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/vDhDcIEmShbUI/giphy.gif" alt="Asking...">
+        <h1 id="msg">Do you love me?</h1>
+        
+        <div class="button-group">
+            <button id="yesBtn">Yes</button>
+            <button id="noBtn">No</button>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const img = document.getElementById('couple-img');
+        const msg = document.getElementById('msg');
+        
+        let moveCount = 0;
+        const maxMoves = 7;
+
+        // Around the image
+        const positions = [
+            { x: -100, y: -150 }, // Top Left
+            { x: 100, y: -150 },  // Top Right
+            { x: -120, y: 0 },    // Far Left
+            { x: 120, y: 0 },     // Far Right
+            { x: 0, y: -180 }     // Top Center
+        ];
+
+        function handleNoMove() {
+            if (moveCount < maxMoves) {
+                // Switch to absolute positioning for the "escape"
+                noBtn.style.position = 'absolute';
+                
+                const pos = positions[moveCount];
+                noBtn.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
+                
+                moveCount++;
+            } else {
+                // After 5 moves, it can teleport randomly or disappear
+                const randomX = (Math.random() - 0.5) * 300;
+                const randomY = (Math.random() - 0.5) * 400;
+                noBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+            }
+        }
+
+        // Trigger on mouse hover
+        noBtn.addEventListener('mouseover', handleNoMove);
+        
+        // Trigger on touch for mobile
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            handleNoMove();
+        });
+
+        // Yes Button Logic
+        yesBtn.addEventListener('click', () => {
+            img.src = "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOTc0czN1ZXNya3c5MzJ4bnBtOXc1dG8xczBhNGQydTJtYWppeGxzcyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/xR5cPyPoL5HVXSphqA/giphy.gif";
+            msg.innerHTML = "I knew it! ❤️";
+            noBtn.style.display = 'none';
+            yesBtn.style.transform = "scale(1.2)";
+            
+            setInterval(createHeart, 250);
+        });
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = Math.random() * 2 + 2 + 's';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 4000);
+        }
+    </script>
+</body>
+</html>
